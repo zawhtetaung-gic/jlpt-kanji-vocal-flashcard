@@ -17,6 +17,7 @@ export default function App() {
       <nav>
         <button className={tab === 'add' ? 'active' : ''} onClick={() => setTab('add')}>Kanji Words</button>
         <button className={tab === 'flashcard' ? 'active' : ''} onClick={() => setTab('flashcard')}>Kanji Cards</button>
+        <button className={tab === 'subwordCard' ? 'active' : ''} onClick={() => setTab('subwordCard')}>Sub-word Cards</button>
         <button className={tab === 'quiz' ? 'active' : ''} onClick={() => setTab('quiz')}>Quiz</button>
         <button className={tab === 'vocab' ? 'active' : ''} onClick={() => setTab('vocab')}>Vocab</button>
         <button className={tab === 'vocabCard' ? 'active' : ''} onClick={() => setTab('vocabCard')}>Vocab Cards</button>
@@ -33,6 +34,7 @@ export default function App() {
         </>
       )}
       {tab === 'flashcard' && <Flashcard />}
+      {tab === 'subwordCard' && <Flashcard individual />}
       {tab === 'quiz' && <Quiz />}
       {tab === 'vocab' && (
         <>

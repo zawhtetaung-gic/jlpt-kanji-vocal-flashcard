@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getFlashcards } from '../api';
 
-export default function Flashcard() {
+export default function Flashcard({ individual = false }) {
   const [random, setRandom] = useState(true);
   const [filter, setFilter] = useState('all');
   const [showHiragana, setShowHiragana] = useState(true);
@@ -15,8 +15,15 @@ export default function Flashcard() {
   const load = async (overrides = {}) => {
     const r = overrides.random ?? random;
     const f = overrides.filter ?? filter;
-    const data = await getFlashcards(r, f);
-    setCards(data);
+    const data = await getFlashcards(individual ? false : r, f);
+    const deck = individual ? data.flatMap((word) => word.subs || []) : data;
+    if (individual && r) {
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+    }
+    setCards(deck);
     setIndex(0);
     setFlipped(false);
     setDirection('next');
@@ -57,7 +64,7 @@ export default function Flashcard() {
 
   return (
     <div className="card">
-      <h2>Flashcards</h2>
+      <h2>{individual ? 'Sub-word Flashcards' : 'Flashcards'}</h2>
       <div className="fc-toolbar">
         <label className="toggle">
           <input
@@ -76,7 +83,7 @@ export default function Flashcard() {
           </select>
         </label>
 
-        <div className="fc-visibility">
+        {!individual && <div className="fc-visibility">
           <span>Back shows:</span>
           <label className="toggle">
             <input
@@ -94,13 +101,15 @@ export default function Flashcard() {
             />
             English
           </label>
-        </div>
+        </div>}
 
         <button onClick={load}>Reload</button>
       </div>
 
       {cards.length === 0 && (
-        <p>{filter === 'today' ? 'No words added today.' : 'No words yet.'}</p>
+        <p>{individual
+          ? (filter === 'today' ? 'No sub-words in words added today.' : 'No sub-words yet. Add some in Kanji Words.')
+          : (filter === 'today' ? 'No words added today.' : 'No words yet.')}</p>
       )}
       {card && (
         <div className="fc-stage">
@@ -112,12 +121,17 @@ export default function Flashcard() {
             <div className={`fc-inner ${flipped ? 'flipped' : ''}`}>
               <div className="fc-face fc-front">
                 <div className="fc-top">{index + 1} / {cards.length}</div>
-                <div className="fc-kanji">{card.main_word}</div>
+                <div className="fc-kanji">{individual ? card.kanji : card.main_word}</div>
                 <div className="fc-hint">tap to reveal</div>
               </div>
               <div className="fc-face fc-back">
                 <div className="fc-top">{index + 1} / {cards.length}</div>
-                <div
+                {individual ? (
+                  <div className="fc-subword-answer">
+                    <div className="fc-hiragana">{card.hiragana}</div>
+                    <div className="fc-english">{card.english}</div>
+                  </div>
+                ) : <div
                   className="fc-back-list"
                   style={{ gridTemplateColumns: `repeat(${backCols.length}, auto)` }}
                 >
@@ -130,7 +144,7 @@ export default function Flashcard() {
                       ))}
                     </React.Fragment>
                   ))}
-                </div>
+                </div>}
               </div>
             </div>
           </div>
