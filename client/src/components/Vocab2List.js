@@ -53,6 +53,7 @@ export default function Vocab2List({ refreshKey }) {
           <li key={w.id}>
             <span className="num">{startNum + i + 1}.</span>
             <span className="main">{w.jp}</span>
+            {w.hiragana && <span className="hiragana">({w.hiragana})</span>}
             <span className="subs">{w.en}</span>
             <button className="del" onClick={() => remove(w.id)}>✕</button>
           </li>

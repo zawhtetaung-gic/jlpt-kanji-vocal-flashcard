@@ -15,7 +15,7 @@ router.get('/vocab2/export', async (req, res) => {
 
 // IMPORT vocab2, merging by uuid so syncing between machines never creates
 // duplicates and never deletes anything already present.
-// body: { vocab: [{ uuid, jp, en }, ...] }
+// body: { vocab: [{ uuid, jp, hiragana, en }, ...] }
 router.post('/vocab2/import', async (req, res) => {
   const { vocab } = req.body;
   if (!Array.isArray(vocab)) {
@@ -30,10 +30,10 @@ router.post('/vocab2/import', async (req, res) => {
       const vUuid = v.uuid || randomUUID();
       const [existing] = await conn.query('SELECT id FROM vocab2 WHERE uuid = ?', [vUuid]);
       if (existing.length > 0) {
-        await conn.query('UPDATE vocab2 SET jp = ?, en = ? WHERE id = ?', [v.jp, v.en, existing[0].id]);
+        await conn.query('UPDATE vocab2 SET jp = ?, hiragana = ?, en = ? WHERE id = ?', [v.jp, v.hiragana, v.en, existing[0].id]);
         updated++;
       } else {
-        await conn.query('INSERT INTO vocab2 (uuid, jp, en) VALUES (?, ?, ?)', [vUuid, v.jp, v.en]);
+        await conn.query('INSERT INTO vocab2 (uuid, jp, hiragana, en) VALUES (?, ?, ?, ?)', [vUuid, v.jp, v.hiragana, v.en]);
         added++;
       }
     }
@@ -70,12 +70,12 @@ router.get('/vocab2', async (req, res) => {
 
 // CREATE vocab2
 router.post('/vocab2', async (req, res) => {
-  const { jp, en } = req.body;
+  const { jp, hiragana, en } = req.body;
   if (!jp || !en) return res.status(400).json({ error: 'jp and en are required' });
   try {
     const uuid = randomUUID();
-    const [result] = await pool.query('INSERT INTO vocab2 (uuid, jp, en) VALUES (?, ?, ?)', [uuid, jp, en]);
-    res.status(201).json({ id: result.insertId, uuid, jp, en });
+    const [result] = await pool.query('INSERT INTO vocab2 (uuid, jp, hiragana, en) VALUES (?, ?, ?, ?)', [uuid, jp, hiragana, en]);
+    res.status(201).json({ id: result.insertId, uuid, jp, hiragana, en });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -100,6 +100,9 @@ router.get('/vocab2/flashcards', async (req, res) => {
     const dir = req.query.dir === 'en-jp' ? 'en-jp' : 'jp-en';
     let cards = rows.map((r) => ({
       id: r.id,
+      jp: r.jp,
+      hiragana: r.hiragana,
+      en: r.en,
       front: dir === 'jp-en' ? r.jp : r.en,
       back: dir === 'jp-en' ? r.en : r.jp
     }));

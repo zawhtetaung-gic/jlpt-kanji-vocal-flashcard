@@ -29,6 +29,7 @@ const pool = require('./src/db');
         id INT AUTO_INCREMENT PRIMARY KEY,
         uuid CHAR(36) NOT NULL UNIQUE,
         jp VARCHAR(255) NOT NULL,
+        hiragana VARCHAR(255),
         en VARCHAR(255) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

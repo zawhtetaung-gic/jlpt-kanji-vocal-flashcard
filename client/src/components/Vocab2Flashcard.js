@@ -70,6 +70,7 @@ export default function Vocab2Flashcard() {
               </div>
               <div className="fc-face fc-back">
                 <div className="fc-top">{index + 1} / {cards.length}</div>
+                {card.hiragana && <div className="fc-hiragana">{card.hiragana}</div>}
                 <div className="fc-english">{card.back}</div>
               </div>
             </div>
