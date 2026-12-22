@@ -93,10 +93,11 @@ router.delete('/vocab2/:id', async (req, res) => {
 });
 
 // GET vocab2 flashcards
-// query: ?random=true&dir=jp-en  (dir: 'jp-en' => front jp, back en; 'en-jp' => front en, back jp)
+// query: ?random=true&dir=jp-en&filter=today  (dir: 'jp-en' => front jp, back en; 'en-jp' => front en, back jp; filter: 'today' => only today's words)
 router.get('/vocab2/flashcards', async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT * FROM vocab2');
+    const where = req.query.filter === 'today' ? ' WHERE DATE(created_at) = CURDATE()' : '';
+    const [rows] = await pool.query('SELECT * FROM vocab2' + where);
     const dir = req.query.dir === 'en-jp' ? 'en-jp' : 'jp-en';
     let cards = rows.map((r) => ({
       id: r.id,

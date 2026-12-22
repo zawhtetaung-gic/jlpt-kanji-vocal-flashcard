@@ -4,6 +4,7 @@ import { getVocab2Flashcards } from "../api";
 export default function Vocab2Flashcard() {
   const [random, setRandom] = useState(true);
   const [dir, setDir] = useState("jp-en"); // 'jp-en' or 'en-jp'
+  const [filter, setFilter] = useState("all"); // 'all' or 'today'
   const [cards, setCards] = useState([]);
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -11,7 +12,7 @@ export default function Vocab2Flashcard() {
   const [slideKey, setSlideKey] = useState(0);
 
   const load = async () => {
-    const data = await getVocab2Flashcards(random, dir);
+    const data = await getVocab2Flashcards(random, dir, filter);
     setCards(data);
     setIndex(0);
     setFlipped(false);
@@ -50,6 +51,13 @@ export default function Vocab2Flashcard() {
         <select value={dir} onChange={(e) => setDir(e.target.value)}>
           <option value="jp-en">JP → EN</option>
           <option value="en-jp">EN → JP</option>
+        </select>
+      </label>
+      <label className="toggle">
+        <span>Filter:</span>
+        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <option value="all">All</option>
+          <option value="today">Today only</option>
         </select>
       </label>
       <button onClick={load}>Reload</button>

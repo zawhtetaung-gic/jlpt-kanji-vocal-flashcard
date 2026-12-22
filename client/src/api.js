@@ -41,9 +41,9 @@ export const exportVocab2 = () => axios.get(`${API}/vocab2/export`).then((r) => 
 export const importVocab2 = (vocab) =>
   axios.post(`${API}/vocab2/import`, { vocab }).then((r) => r.data);
 
-export const getVocab2Flashcards = (random, dir) =>
+export const getVocab2Flashcards = (random, dir, filter = 'all') =>
   axios
     .get(`${API}/vocab2/flashcards`, {
-      params: { random: random ? "true" : "false", dir },
+      params: { random: random ? "true" : "false", dir, filter },
     })
     .then((r) => r.data);
